@@ -100,6 +100,44 @@ def get_latest_playlist_video_id():
 
     return None
 
+# Streams the button opens instead during a set window, whatever the hourly run
+# found, decided in the viewer's browser so it doesn't wait for that run (which
+# GitHub often skips). Times carry their Pacific offset. Christmas Eve 2026: the
+# unlisted 5pm children's service (not on the channel's Live tab) from 3pm to
+# 6pm, matching the player on fccla.org/live and the OW viewer.
+WINDOWS = [
+    ("https://www.youtube.com/watch?v=ykDHiyGqRv0", "2026-12-24T15:00:00-08:00", "2026-12-24T18:00:00-08:00"),
+]
+
+
+def render(redirect_url, windows=WINDOWS):
+    return f"""<!DOCTYPE html>
+<html>
+<head>
+    <title>Redirecting...</title>
+    <noscript><meta http-equiv="refresh" content="0; url={redirect_url}"></noscript>
+    <script>
+        var url = "{redirect_url}";
+        var windows = {json.dumps(windows)};
+        var now = Date.now();
+        windows.forEach(function (w) {{
+            if (now >= Date.parse(w[1]) && now < Date.parse(w[2])) url = w[0];
+        }});
+        window.location.href = url;
+        // Attempt to close the window after a short delay (useful on mobile when app opens)
+        setTimeout(function() {{
+            window.close();
+        }}, 2000);
+    </script>
+</head>
+<body>
+    <p>If you are not redirected, <a id="go" href="{redirect_url}">click here</a>.</p>
+    <script>document.getElementById("go").href = url;</script>
+</body>
+</html>
+"""
+
+
 def main():
     redirect_url = None
 
@@ -119,25 +157,7 @@ def main():
         print("Could not find any video ID")
         return
 
-    html_content = f"""<!DOCTYPE html>
-<html>
-<head>
-    <meta http-equiv="refresh" content="0; url={redirect_url}">
-    <title>Redirecting...</title>
-    <script>
-        // Use window.location.href to ensure JavaScript also triggers a redirect
-        window.location.href = "{redirect_url}";
-        // Attempt to close the window after a short delay (useful on mobile when app opens)
-        setTimeout(function() {{
-            window.close();
-        }}, 2000);
-    </script>
-</head>
-<body>
-    <p>If you are not redirected, <a href="{redirect_url}">click here</a>.</p>
-</body>
-</html>
-"""
+    html_content = render(redirect_url)
 
     with open('index.html', 'w') as f:
         f.write(html_content)

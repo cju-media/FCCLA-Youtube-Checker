@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta http-equiv="refresh" content="0; url=https://www.youtube.com/watch?v=pEK3CN94tH4">
     <title>Redirecting...</title>
+    <noscript><meta http-equiv="refresh" content="0; url=https://www.youtube.com/watch?v=pEK3CN94tH4"></noscript>
     <script>
-        // Use window.location.href to ensure JavaScript also triggers a redirect
-        window.location.href = "https://www.youtube.com/watch?v=pEK3CN94tH4";
+        var url = "https://www.youtube.com/watch?v=pEK3CN94tH4";
+        var windows = [["https://www.youtube.com/watch?v=ykDHiyGqRv0", "2026-12-24T15:00:00-08:00", "2026-12-24T18:00:00-08:00"]];
+        var now = Date.now();
+        windows.forEach(function (w) {
+            if (now >= Date.parse(w[1]) && now < Date.parse(w[2])) url = w[0];
+        });
+        window.location.href = url;
         // Attempt to close the window after a short delay (useful on mobile when app opens)
         setTimeout(function() {
             window.close();
@@ -13,6 +18,7 @@
     </script>
 </head>
 <body>
-    <p>If you are not redirected, <a href="https://www.youtube.com/watch?v=pEK3CN94tH4">click here</a>.</p>
+    <p>If you are not redirected, <a id="go" href="https://www.youtube.com/watch?v=pEK3CN94tH4">click here</a>.</p>
+    <script>document.getElementById("go").href = url;</script>
 </body>
 </html>
