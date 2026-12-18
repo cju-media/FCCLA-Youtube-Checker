@@ -110,7 +110,26 @@ WINDOWS = [
 ]
 
 
-def render(redirect_url, windows=WINDOWS):
+# More windows from the XMAS_WINDOWS repo secret, a JSON list of
+# [url, from, until, publish_after]: for streams still unlisted, whose links
+# mustn't appear here (this repo and its page are public) until they're
+# released. Each joins the page on the first run after publish_after.
+# Christmas Eve 2026: the 8pm Candlelight from Sunday's 5pm release to 3pm
+# on 12/24 and again 6pm-10pm; the 11pm from 10pm to 2am.
+def released_windows(now=None):
+    import datetime, os
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    try:
+        extra = json.loads(os.environ.get("XMAS_WINDOWS") or "[]")
+    except ValueError:
+        print("XMAS_WINDOWS isn't valid JSON; ignored.")
+        return []
+    return [[u, a, b] for u, a, b, after in extra
+            if datetime.datetime.fromisoformat(after) <= now]
+
+
+def render(redirect_url, windows=None):
+    windows = WINDOWS + released_windows() if windows is None else windows
     return f"""<!DOCTYPE html>
 <html>
 <head>
